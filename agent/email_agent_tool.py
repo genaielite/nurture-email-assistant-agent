@@ -42,11 +42,13 @@ def read_sheet_by_current_date(target_date: str):
     try:
 
         df = pd.read_csv(SHEET_URL)
+        print("Sheet read successfully.")
 
-        df['datetimeObj'] = pd.to_datetime(df[DATE_COL], format='%m/%d/%Y, %I:%M:%S %p')
-        target = pd.to_datetime(target_date, format='%m/%d/%Y')
-        filtered = df[df['datetimeObj'].dt.date == target.date()]
-
+        df['datetimeObj'] = pd.to_datetime(df[DATE_COL], format='%d/%m/%Y, %I:%M:%S %p')
+        start = pd.to_datetime(target_date, format='%d/%m/%Y, %I:%M:%S %p')
+        #end = start + pd.DateOffset(days=1)
+        filtered = df[(df['datetimeObj'] >= start)]
+        print(f"Filtered rows count: {len(filtered)}")
         # Extract contacts
         contacts = []
         for _, row in filtered.iterrows():
@@ -56,7 +58,8 @@ def read_sheet_by_current_date(target_date: str):
                     'email': str(row[EMAIL_COL])
                 })
 
-        print("Contacts:")
+        print("Contacts:-----------------")
+        print(f" contact size : {len(contacts)}")
         print(contacts)
 
         return contacts
@@ -256,7 +259,7 @@ def send_email_to_contacts_in_batch(
             # Create message for this batch
             msg = MIMEMultipart('alternative')
             msg['Subject'] = subject
-            msg['From'] = "GenAI-Elite"
+            msg['From'] = SENDER_EMAIL
             #msg['To'] = SENDER_EMAIL
             msg['Bcc'] = ', '.join(batch_emails)
             
